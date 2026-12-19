@@ -31,6 +31,7 @@ class AppSourceTest {
         assertFalse(AppSource.OPPO.capabilities.prefersOpenLinkLaunch)
         assertFalse(AppSource.SAMSUNG.capabilities.prefersOpenLinkLaunch)
         assertFalse(AppSource.HUAWEI.capabilities.prefersOpenLinkLaunch)
+        assertFalse(AppSource.FDROID.capabilities.prefersOpenLinkLaunch)
 
         // 只有三星不报告可信 delta 大小
         assertFalse(AppSource.SAMSUNG.capabilities.reportsDeltaSize)

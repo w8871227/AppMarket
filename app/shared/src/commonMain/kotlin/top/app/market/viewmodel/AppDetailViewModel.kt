@@ -277,7 +277,7 @@ class AppDetailViewModel(
         else sources.downloadMeta(app.source, app, app.displayName)
 
     fun openApp(app: MarketAppInfo) {
-        // OPPO/三星/华为的 openLink 只是商店深链回退，不是已安装应用的启动目标
+        // OPPO/三星/华为/F-Droid 的 openLink 只是商店/网页回退，不是已安装应用的启动目标
         val opened = if (app.source.capabilities.prefersOpenLinkLaunch) {
             packages.openLink(app.openLink) || packages.openApp(app.packageName)
         } else {

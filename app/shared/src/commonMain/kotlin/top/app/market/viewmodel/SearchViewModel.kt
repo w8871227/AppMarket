@@ -352,7 +352,7 @@ class SearchViewModel(
     fun onAction(item: SearchResultItem) {
         if (item.actionKind == AppActionKind.RESERVE) return
         if (item.actionKind == AppActionKind.OPEN) {
-            // OPPO/三星/华为的 openLink 只是商店深链回退，不是已安装应用的启动目标
+            // OPPO/三星/华为/F-Droid 的 openLink 只是商店/网页回退，不是已安装应用的启动目标
             val opened = if (item.app.source.capabilities.prefersOpenLinkLaunch) {
                 packages.openLink(item.app.openLink) || packages.openApp(item.app.packageName)
             } else {

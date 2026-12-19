@@ -125,7 +125,7 @@ enum class AppSource(val token: String, val capabilities: SourceCapabilities) {
         SourceCapabilities(
             supportsComments = false,
             supportsSameDeveloperApps = false,
-            prefersOpenLinkLaunch = true,
+            prefersOpenLinkLaunch = false,
             reportsDeltaSize = false,
             supportsTodayFeed = false,
             todayFullCoverOverlay = false,
