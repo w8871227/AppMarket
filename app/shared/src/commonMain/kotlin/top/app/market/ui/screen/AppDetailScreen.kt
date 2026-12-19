@@ -152,6 +152,7 @@ import top.app.market.resources.view_offer
 import top.app.market.ui.component.AppActionButton
 import top.app.market.ui.component.AppAsyncImage
 import top.app.market.ui.component.AppButton
+import top.app.market.ui.component.AppCompactButton
 import top.app.market.ui.component.AppIcon
 import top.app.market.ui.component.AppVideoViewer
 import top.app.market.ui.component.CollapsibleMarketScaffold
@@ -1611,7 +1612,7 @@ private fun DetailActionButton(
 ) {
     val downloadState = downloadStateProvider.value
     if (downloadState == null) {
-        AppButton(
+        AppCompactButton(
             text = actionText,
             onClick = onAction,
             enabled = enabled && actionKind != AppActionKind.RESERVE,

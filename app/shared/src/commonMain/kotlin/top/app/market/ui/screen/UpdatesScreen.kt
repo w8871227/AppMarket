@@ -70,7 +70,7 @@ import top.app.market.resources.updates_title
 import top.app.market.resources.version_transition
 import top.app.market.resources.version_transition_label
 import top.app.market.ui.component.AppActionButton
-import top.app.market.ui.component.AppButton
+import top.app.market.ui.component.AppCompactButton
 import top.app.market.ui.component.AppIcon
 import top.app.market.ui.component.CardSegmentContainer
 import top.app.market.ui.component.CouiVerticalScrollBar
@@ -248,7 +248,7 @@ private fun UpdatesCardList(
                                 style = COUITheme.textStyles.bodyM.copy(lineHeight = 18.sp),
                             )
                         }
-                        AppButton(
+                        AppCompactButton(
                             text = stringResource(Res.string.update_all),
                             onClick = { viewModel.downloadAll(updates) },
                             minHeight = 34.dp,

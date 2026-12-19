@@ -65,7 +65,7 @@ import top.app.market.resources.nav_today
 import top.app.market.resources.num_updates_pending
 import top.app.market.resources.view
 import top.app.market.ui.component.AppAsyncImage
-import top.app.market.ui.component.AppButton
+import top.app.market.ui.component.AppCompactButton
 import top.app.market.ui.component.AppIcon
 import top.app.market.ui.component.CouiVerticalScrollBar
 import top.app.market.ui.component.HidingMainTabScaffold
@@ -325,7 +325,7 @@ private fun PendingUpdatesCard(
                         color = COUITheme.colorScheme.labelPrimary,
                         style = COUITheme.textStyles.headlineM.copy(lineHeight = 24.sp),
                     )
-                    AppButton(
+                    AppCompactButton(
                         text = stringResource(Res.string.view),
                         onClick = onClick,
                         minHeight = 34.dp,

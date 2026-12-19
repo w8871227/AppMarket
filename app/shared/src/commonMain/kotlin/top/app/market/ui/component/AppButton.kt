@@ -171,6 +171,7 @@ private data class DescendingSpAutoSize(
     }
 }
 
+private val CompactButtonMinWidth = 52.dp
 private val ActionButtonMinHeight = 32.dp
 private val ActionButtonInsideMargin = PaddingValues(horizontal = 14.dp, vertical = 4.dp)
 private val ActiveDownloadPhases = setOf(
@@ -193,6 +194,7 @@ fun AppCompactButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: ButtonColors = appTintedButtonColors(),
+    minWidth: Dp = CompactButtonMinWidth,
     minHeight: Dp = ActionButtonMinHeight,
     insideMargin: PaddingValues = ActionButtonInsideMargin,
 ) {
@@ -202,6 +204,7 @@ fun AppCompactButton(
         enabled = enabled,
         colors = colors,
         cornerRadius = ButtonDefaults.CornerRadius,
+        minWidth = minWidth,
         minHeight = minHeight,
         insideMargin = insideMargin,
         modifier = modifier,
@@ -229,6 +232,7 @@ fun AppActionButton(
     downloadState: DownloadState?,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    minWidth: Dp = CompactButtonMinWidth,
     minHeight: Dp = ActionButtonMinHeight,
     insideMargin: PaddingValues = ActionButtonInsideMargin,
     onAction: () -> Unit,
@@ -243,6 +247,7 @@ fun AppActionButton(
             onClick = {},
             enabled = false,
             modifier = modifier,
+            minWidth = minWidth,
             minHeight = minHeight,
             insideMargin = insideMargin,
         )
@@ -272,10 +277,10 @@ fun AppActionButton(
         val labelStyle = ButtonDefaults.textStyleSmall()
         val textMeasurer = rememberTextMeasurer()
         val density = LocalDensity.current
-        val minCapsuleWidth = remember(label, labelStyle, density) {
+        val minCapsuleWidth = remember(label, labelStyle, density, minWidth) {
             with(density) {
                 (textMeasurer.measure(label, style = labelStyle).size.width.toDp() + 24.dp)
-                    .coerceIn(68.dp, 128.dp)
+                    .coerceIn(maxOf(CompactButtonMinWidth, minWidth), 128.dp)
             }
         }
         InstallLoadProgress(
@@ -288,7 +293,7 @@ fun AppActionButton(
                 }
             },
             modifier = modifier
-                .widthIn(min = minCapsuleWidth)
+                .widthIn(min = maxOf(minCapsuleWidth, minWidth))
                 .heightIn(min = minHeight),
             state = loadState,
             progress = fraction,
@@ -324,6 +329,7 @@ fun AppActionButton(
         enabled = enabled,
         modifier = modifier,
         colors = if (neutral) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColorsPrimary(),
+        minWidth = minWidth,
         minHeight = minHeight,
         insideMargin = insideMargin,
     )
