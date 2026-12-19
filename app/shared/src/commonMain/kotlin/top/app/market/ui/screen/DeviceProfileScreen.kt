@@ -319,6 +319,7 @@ private fun DeviceProfileSourcePage(
                         value = value,
                         onValueChange = { viewModel.updateOppoRequestContext(name, it) },
                         label = name,
+                        useLabelAsPlaceholder = false,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -330,6 +331,7 @@ private fun DeviceProfileSourcePage(
                         value = value,
                         onValueChange = { viewModel.updateSamsungRequestContext(name, it) },
                         label = name,
+                        useLabelAsPlaceholder = false,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -340,6 +342,7 @@ private fun DeviceProfileSourcePage(
                     value = DeviceProfileViewModel.valueOf(profile, name),
                     onValueChange = { viewModel.update(appSource, name, it) },
                     label = name,
+                    useLabelAsPlaceholder = false,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )

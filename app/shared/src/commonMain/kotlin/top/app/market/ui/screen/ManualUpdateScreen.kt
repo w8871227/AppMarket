@@ -99,6 +99,7 @@ fun ManualUpdateScreen(
                         value = state.packageName,
                         onValueChange = viewModel::setPackageName,
                         label = stringResource(Res.string.manual_update_package),
+                        useLabelAsPlaceholder = false,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -108,6 +109,7 @@ fun ManualUpdateScreen(
                         value = state.versionCode,
                         onValueChange = viewModel::setVersionCode,
                         label = stringResource(Res.string.manual_update_version_code),
+                        useLabelAsPlaceholder = false,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
