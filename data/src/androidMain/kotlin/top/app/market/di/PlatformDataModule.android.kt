@@ -28,6 +28,8 @@ import top.app.market.data.local.PreferencesDataSourceImpl
 import top.app.market.data.platform.AndroidThemePlatformPreferences
 import top.app.market.data.platform.ThemePlatformPreferences
 import top.app.market.data.platform.createAndroidHttpClient
+import top.app.market.data.remote.fdroid.AndroidFDroidDeviceInfoProvider
+import top.app.market.data.remote.fdroid.FDroidDeviceInfoProvider
 import top.app.market.data.remote.fdroid.FDroidIndexSource
 import top.app.market.data.remote.fdroid.JvmFDroidIndexSource
 import top.app.market.data.remote.xiaomi.platform.AndroidDeviceDefaultsDataSource
@@ -56,6 +58,7 @@ import org.koin.dsl.module
 internal actual val platformDataModule: Module = module {
     single { createAndroidHttpClient() }
     single<FDroidIndexSource> { JvmFDroidIndexSource(get(), get<Context>().cacheDir) }
+    single<FDroidDeviceInfoProvider> { AndroidFDroidDeviceInfoProvider() }
     singleOf(::PreferencesDataSourceImpl) { bind<PreferencesDataSource>() }
     singleOf(::AndroidThemePlatformPreferences) { bind<ThemePlatformPreferences>() }
     singleOf(::AndroidDeviceDefaultsDataSource) { bind<DeviceDefaultsDataSource>() }

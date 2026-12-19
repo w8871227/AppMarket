@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
@@ -41,7 +42,7 @@ internal object FDroidIndexParser {
                 }
                 "packages" -> scanner.forEachObjectEntry { pkg, raw ->
                     val draft = apps[pkg] ?: return@forEachObjectEntry
-                    applyVersion(draft, json.parseToJsonElement(raw) as? JsonArray)
+                    applyVersions(draft, json.parseToJsonElement(raw) as? JsonArray)
                 }
                 else -> scanner.skipValue()
             }
@@ -53,33 +54,51 @@ internal object FDroidIndexParser {
     fun encode(app: FDroidIndexApp): String = buildJsonObject {
         put("p", app.packageName)
         put("i", app.icon)
-        put("vn", app.versionName)
-        put("vc", app.versionCode)
-        put("a", app.apkName)
-        put("s", app.apkSize)
         put("t", app.lastUpdated)
-        put("h", app.apkHash)
-        put("sg", app.signer)
+        put("sv", app.suggestedVersionCode)
+        put("vs", buildJsonArray { app.variants.forEach { add(encodeVariant(it)) } })
         app.zh?.let { put("zh", encodeText(it)) }
         app.en?.let { put("en", encodeText(it)) }
     }.toString()
+
+    private fun encodeVariant(variant: FDroidPackageVariant) = buildJsonObject {
+        put("vn", variant.versionName)
+        put("vc", variant.versionCode)
+        put("a", variant.apkName)
+        put("s", variant.apkSize)
+        put("h", variant.apkHash)
+        put("sg", variant.signer)
+        put("nc", buildJsonArray { variant.nativeAbis.forEach { add(JsonPrimitive(it)) } })
+        put("min", variant.minSdkVersion)
+        put("max", variant.maxSdkVersion)
+    }
 
     fun decode(line: String): FDroidIndexApp {
         val o = json.parseToJsonElement(line) as JsonObject
         return FDroidIndexApp(
             packageName = o.str("p"),
             icon = o.str("i"),
-            versionName = o.str("vn"),
-            versionCode = o.long("vc"),
-            apkName = o.str("a"),
-            apkSize = o.long("s"),
             lastUpdated = o.long("t"),
-            apkHash = o.str("h"),
-            signer = o.str("sg"),
+            suggestedVersionCode = o.long("sv"),
+            variants = (o["vs"] as? JsonArray)
+                ?.mapNotNull { (it as? JsonObject)?.let(::decodeVariant) }
+                .orEmpty(),
             zh = (o["zh"] as? JsonObject)?.let(::decodeText),
             en = (o["en"] as? JsonObject)?.let(::decodeText),
         )
     }
+
+    private fun decodeVariant(o: JsonObject) = FDroidPackageVariant(
+        versionName = o.str("vn"),
+        versionCode = o.long("vc"),
+        apkName = o.str("a"),
+        apkSize = o.long("s"),
+        apkHash = o.str("h"),
+        signer = o.str("sg"),
+        nativeAbis = o.strings("nc"),
+        minSdkVersion = o.int("min"),
+        maxSdkVersion = o.int("max"),
+    )
 
     private fun encodeText(t: FDroidLocalizedText) = buildJsonObject {
         put("l", t.locale)
@@ -109,23 +128,14 @@ internal object FDroidIndexParser {
         val zh: FDroidLocalizedText?,
         val en: FDroidLocalizedText?,
     ) {
-        var versionName: String = ""
-        var versionCode: Long = 0L
-        var apkName: String = ""
-        var apkSize: Long = 0L
-        var apkHash: String = ""
-        var signer: String = ""
+        var variants: List<FDroidPackageVariant> = emptyList()
 
         fun toApp() = FDroidIndexApp(
-            apkHash = apkHash,
-            signer = signer,
             packageName = packageName,
             icon = icon,
-            versionName = versionName,
-            versionCode = versionCode,
-            apkName = apkName,
-            apkSize = apkSize,
             lastUpdated = lastUpdated,
+            suggestedVersionCode = suggestedVersionCode,
+            variants = variants,
             zh = zh,
             en = en,
         )
@@ -165,26 +175,38 @@ internal object FDroidIndexParser {
         return null
     }
 
-    /** 版本按新到旧排列：优先取推荐版本，找不到则取最新一条。 */
-    private fun applyVersion(draft: AppDraft, versions: JsonArray?) {
-        val list = versions?.mapNotNull { it as? JsonObject }.orEmpty()
-        val picked = list.firstOrNull { it.long("versionCode") == draft.suggestedVersionCode }
-            ?: list.firstOrNull()
-            ?: return
-        draft.versionName = picked.str("versionName")
-        draft.versionCode = picked.long("versionCode")
-        draft.apkName = picked.str("apkName")
-        draft.apkSize = picked.long("size")
-        if (picked.str("hashType").equals("sha256", ignoreCase = true)) {
-            draft.apkHash = picked.str("hash").lowercase()
+    private fun applyVersions(draft: AppDraft, versions: JsonArray?) {
+        draft.variants = versions.orEmpty().mapNotNull { (it as? JsonObject)?.let(::parseVariant) }
+    }
+
+    private fun parseVariant(picked: JsonObject): FDroidPackageVariant {
+        val hash = if (picked.str("hashType").equals("sha256", ignoreCase = true)) {
+            picked.str("hash").lowercase()
+        } else {
+            ""
         }
-        draft.signer = picked.str("signer").lowercase()
+        return FDroidPackageVariant(
+            versionName = picked.str("versionName"),
+            versionCode = picked.long("versionCode"),
+            apkName = picked.str("apkName"),
+            apkSize = picked.long("size"),
+            apkHash = hash,
+            signer = picked.str("signer").lowercase(),
+            nativeAbis = picked.strings("nativecode")
+                .map { it.trim().lowercase() }
+                .filter { it.isNotEmpty() },
+            minSdkVersion = picked.int("minSdkVersion"),
+            maxSdkVersion = picked.int("maxSdkVersion"),
+        )
     }
 
     private fun JsonObject.str(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
 
     // suggestedVersionCode 在索引里是字符串，versionCode 是数字，统一按内容解析
     private fun JsonObject.long(key: String): Long = (this[key] as? JsonPrimitive)?.let { it.longOrNull ?: it.content.toLongOrNull() } ?: 0L
+
+    private fun JsonObject.int(key: String): Int =
+        (this[key] as? JsonPrimitive)?.let { it.intOrNull ?: it.content.toIntOrNull() } ?: 0
 
     private fun JsonObject.strings(key: String): List<String> =
         (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()

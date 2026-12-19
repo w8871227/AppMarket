@@ -22,6 +22,7 @@ private val HtmlTag = Regex("<[^>]+>")
  */
 internal class FDroidApi(
     private val index: FDroidIndexSource,
+    private val deviceInfo: FDroidDeviceInfoProvider,
 ) {
     /**
      * 搜索 F-Droid 开源应用。关键词按空白切分，所有词都需出现在包名 / 名称 / 简介中。
@@ -31,12 +32,14 @@ internal class FDroidApi(
         val tokens = query.split(Whitespace).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return SearchPage(emptyList(), hasMore = false)
 
+        val device = deviceInfo.current()
         val matches = index.load(mirror).apps
             .filter { app -> tokens.all { app.searchKey.contains(it) } }
             .sortedWith(compareBy<FDroidIndexApp> { matchRank(it, query) }.thenByDescending { it.lastUpdated })
 
         val from = page * SearchPageSize
-        val items = matches.drop(from).take(SearchPageSize).map { toMarketAppInfo(it, mirror) }
+        val items = matches.drop(from).take(SearchPageSize)
+            .map { toMarketAppInfo(it, mirror, it.selectVariant(device)) }
         return SearchPage(items = items, hasMore = matches.size > from + SearchPageSize)
     }
 
@@ -46,6 +49,7 @@ internal class FDroidApi(
     suspend fun appDetail(packageName: String, mirror: FDroidMirror = FDroidMirror.Default): AppDetail {
         val pkg = packageName.trim()
         val app = index.load(mirror).find(pkg) ?: throw MarketException("F-Droid 未找到该应用：$pkg")
+        val variant = app.selectVariant(deviceInfo.current())
         val summary = app.summary
         val whatsNew = app.whatsNew
         val description = cleanHtml(app.description)
@@ -60,7 +64,7 @@ internal class FDroidApi(
         }
 
         return AppDetail(
-            app = toMarketAppInfo(app, mirror).copy(changeLog = whatsNew.ifBlank { summary }),
+            app = toMarketAppInfo(app, mirror, variant).copy(changeLog = whatsNew.ifBlank { summary }),
             brief = summary,
             introduction = description.ifBlank { summary },
             changeLog = whatsNew,
@@ -80,19 +84,21 @@ internal class FDroidApi(
      */
     suspend fun downloadMeta(app: MarketAppInfo, mirror: FDroidMirror = FDroidMirror.Default): DownloadMeta {
         val entry = index.load(mirror).find(app.packageName)
-            ?.takeIf { it.apkName.isNotBlank() }
             ?: throw MarketException("F-Droid 未找到该应用的有效版本下载")
+        val variant = entry.selectVariant(deviceInfo.current())
+            ?.takeIf { it.apkName.isNotBlank() }
+            ?: throw MarketException("F-Droid 没有适配当前设备的可用版本：${entry.packageName}")
 
         return fdroidDownloadMeta(
             appId = app.appId,
             packageName = entry.packageName,
             displayName = app.displayName.ifBlank { entry.displayName },
-            versionName = entry.versionName.ifBlank { app.versionName },
-            versionCode = entry.versionCode.takeIf { it > 0 } ?: app.versionCode.takeIf { it > 0 } ?: 1L,
+            versionName = variant.versionName.ifBlank { app.versionName },
+            versionCode = variant.versionCode.takeIf { it > 0 } ?: app.versionCode.takeIf { it > 0 } ?: 1L,
             icon = iconUrl(entry, mirror),
-            downloadUrl = "${mirror.repoBaseUrl}/${entry.apkName}",
-            fallbackSize = entry.apkSize.takeIf { it > 0 } ?: app.apkSize,
-            hash = entry.apkHash,
+            downloadUrl = "${mirror.repoBaseUrl}/${variant.apkName}",
+            fallbackSize = variant.apkSize.takeIf { it > 0 } ?: app.apkSize,
+            hash = variant.apkHash,
         )
     }
 
@@ -105,14 +111,14 @@ internal class FDroidApi(
         mirror: FDroidMirror = FDroidMirror.Default,
     ): List<MarketAppInfo> {
         if (installed.isEmpty()) return emptyList()
+        val device = deviceInfo.current()
         val index = index.load(mirror)
         return installed.mapNotNull { local ->
             val remote = index.find(local.packageName) ?: return@mapNotNull null
-            if (remote.versionCode <= local.versionCode) return@mapNotNull null
-            if (remote.signer.isBlank() || !remote.signer.equals(local.signerSha256, ignoreCase = true)) {
-                return@mapNotNull null
-            }
-            toMarketAppInfo(remote, mirror)
+            val variant = remote.selectVariant(device, local.signerSha256)
+                ?: return@mapNotNull null
+            if (variant.versionCode <= local.versionCode) return@mapNotNull null
+            toMarketAppInfo(remote, mirror, variant)
         }
     }
 
@@ -128,16 +134,20 @@ internal class FDroidApi(
         }
     }
 
-    private fun toMarketAppInfo(app: FDroidIndexApp, mirror: FDroidMirror): MarketAppInfo =
+    private fun toMarketAppInfo(
+        app: FDroidIndexApp,
+        mirror: FDroidMirror,
+        variant: FDroidPackageVariant?,
+    ): MarketAppInfo =
         MarketAppInfo(
             appId = app.packageName.hashCode().toLong(),
             packageName = app.packageName,
             displayName = app.displayName,
             publisherName = "",
-            versionName = app.versionName,
-            versionCode = app.versionCode,
+            versionName = variant?.versionName.orEmpty(),
+            versionCode = variant?.versionCode ?: 0L,
             icon = iconUrl(app, mirror),
-            apkSize = app.apkSize,
+            apkSize = variant?.apkSize ?: 0L,
             ratingScore = 0.0,
             changeLog = app.summary,
             openLink = "https://f-droid.org/en/packages/${app.packageName}/",
