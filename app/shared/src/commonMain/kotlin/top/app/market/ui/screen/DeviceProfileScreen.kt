@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,6 +53,7 @@ import top.app.market.resources.saved
 import top.app.market.ui.component.AppButton
 import top.app.market.ui.component.AppTextButton
 import top.app.market.ui.component.CouiVerticalScrollBar
+import top.app.market.ui.component.ImeSafeTextField
 import top.app.market.ui.component.LoadingBox
 import top.app.market.ui.component.MarketScaffold
 import top.app.market.ui.component.PageHorizontalPadding
@@ -69,7 +71,6 @@ import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.basic.ScrollBehavior
 import io.github.suqi8.coui.kmp.basic.TabRow
 import io.github.suqi8.coui.kmp.basic.TabRowDefaults
-import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.blur.MaterialBlurDefaults
 import io.github.suqi8.coui.kmp.layout.DialogButtonBar
 import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
@@ -266,6 +267,7 @@ private fun DeviceProfileSourcePage(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .imePadding()
                 .scrollEndHaptic()
                 .overScrollVertical()
                 .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -315,35 +317,29 @@ private fun DeviceProfileSourcePage(
             }
             if (appSource == OPPO) {
                 items(oppoRequestValues, key = { "oppo-header-${it.first}" }) { (name, value) ->
-                    TextField(
+                    ImeSafeTextField(
                         value = value,
                         onValueChange = { viewModel.updateOppoRequestContext(name, it) },
                         label = name,
-                        useLabelAsPlaceholder = false,
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
             if (appSource == SAMSUNG) {
                 items(samsungRequestValues, key = { "samsung-header-${it.first}" }) { (name, value) ->
-                    TextField(
+                    ImeSafeTextField(
                         value = value,
                         onValueChange = { viewModel.updateSamsungRequestContext(name, it) },
                         label = name,
-                        useLabelAsPlaceholder = false,
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
             items(DeviceProfileViewModel.fieldsFor(appSource), key = { it }) { name ->
-                TextField(
+                ImeSafeTextField(
                     value = DeviceProfileViewModel.valueOf(profile, name),
                     onValueChange = { viewModel.update(appSource, name, it) },
                     label = name,
-                    useLabelAsPlaceholder = false,
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

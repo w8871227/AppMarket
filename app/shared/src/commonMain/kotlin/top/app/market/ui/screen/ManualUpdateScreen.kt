@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -42,6 +43,7 @@ import top.app.market.resources.update
 import top.app.market.ui.component.AppActionButton
 import top.app.market.ui.component.AppIcon
 import top.app.market.ui.component.CouiVerticalScrollBar
+import top.app.market.ui.component.ImeSafeTextField
 import top.app.market.ui.component.MarketScaffold
 import top.app.market.ui.component.PageHorizontalPadding
 import top.app.market.ui.component.PageVerticalPadding
@@ -54,7 +56,6 @@ import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.LoadingButton
 import io.github.suqi8.coui.kmp.basic.Text
-import io.github.suqi8.coui.kmp.basic.TextField
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.rememberCOUIFlingBehavior
@@ -82,6 +83,7 @@ fun ManualUpdateScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(backdropModifier)
+                    .imePadding()
                     .scrollEndHaptic()
                     .overScrollVertical()
                     .nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -95,22 +97,18 @@ fun ManualUpdateScreen(
                 ),
             ) {
                 item(key = "package") {
-                    TextField(
+                    ImeSafeTextField(
                         value = state.packageName,
                         onValueChange = viewModel::setPackageName,
                         label = stringResource(Res.string.manual_update_package),
-                        useLabelAsPlaceholder = false,
-                        singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 item(key = "version") {
-                    TextField(
+                    ImeSafeTextField(
                         value = state.versionCode,
                         onValueChange = viewModel::setVersionCode,
                         label = stringResource(Res.string.manual_update_version_code),
-                        useLabelAsPlaceholder = false,
-                        singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth(),
                     )
