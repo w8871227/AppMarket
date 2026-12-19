@@ -100,7 +100,7 @@ private val TodayGridTwoColumnMinWidth = 400.dp
 /** 卡片宽度低于该值（今日页两列布局）时，卡内文案改用更紧凑的字号与内距。 */
 private val TodayCardCompactMaxWidth = 300.dp
 
-/** 超过该可用宽度后交回 [GridCells.Adaptive]，保持平板 / 桌面原有的自适应列数。 */
+/** 超过该可用宽度后交回 [GridCells.Adaptive]，保持平板原有的自适应列数。 */
 private val TodayGridAdaptiveMinWidth = 960.dp
 
 /**
@@ -109,7 +109,7 @@ private val TodayGridAdaptiveMinWidth = 960.dp
  * 折叠屏展开后窗口宽度已经越过 `rememberIsWideScreen()` 的 600dp 宽屏阈值，页面因此切到侧边
  * 导航栏布局，但导航栏会吃掉一截宽度，真正的网格区往往只剩 450dp～600dp，
  * `GridCells.Adaptive(320.dp)` 在这段宽度里只能排出一列。这里改为按实际可用宽度显式定列：
- * 中等宽度两列，够宽时再交回 `Adaptive` 保持平板三列及更宽屏幕的自适应表现，手机竖屏仍为单列。
+ * 中等宽度两列，够宽时再交回 `Adaptive` 保持平板多列的自适应表现，手机竖屏仍为单列。
  */
 internal fun todayGridColumns(availableWidth: Dp): GridCells = when {
     availableWidth >= TodayGridAdaptiveMinWidth -> GridCells.Adaptive(TodayGridMinCellWidth)

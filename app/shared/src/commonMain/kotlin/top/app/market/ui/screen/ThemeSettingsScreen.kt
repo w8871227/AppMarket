@@ -31,7 +31,6 @@ import top.app.market.domain.model.theme.ThemeColorMode
 import top.app.market.domain.model.theme.ThemeColorSource
 import top.app.market.domain.model.theme.ThemeColorSpec
 import top.app.market.domain.model.theme.ThemePaletteStyle
-import top.app.market.platform.UiPlatform
 import top.app.market.platform.isBlurSettingSupported
 import top.app.market.platform.isPredictiveBackSupported
 import top.app.market.resources.Res
@@ -97,7 +96,6 @@ import top.app.market.viewmodel.ThemeSettingsUiState
 import top.app.market.viewmodel.ThemeSettingsViewModel
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.rememberLazyListState
 import io.github.suqi8.coui.kmp.basic.Card
@@ -130,7 +128,6 @@ fun ThemeSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val uiPlatform = koinInject<UiPlatform>()
     ThemeSettingsContent(
         state = state,
         onBack = onBack,
@@ -149,7 +146,6 @@ fun ThemeSettingsScreen(
         onAmoledDark = viewModel::setAmoledDark,
         blurSupported = isBlurSettingSupported(),
         predictiveBackSupported = isPredictiveBackSupported(),
-        appManagementSupported = uiPlatform.packageInstallationSupported,
         modifier = modifier,
     )
 }
@@ -173,7 +169,6 @@ private fun ThemeSettingsContent(
     onAmoledDark: (Boolean) -> Unit,
     blurSupported: Boolean,
     predictiveBackSupported: Boolean,
-    appManagementSupported: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = LocalLayoutDirection.current
@@ -182,16 +177,12 @@ private fun ThemeSettingsContent(
     var showColorPicker by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
-    val tabOptions = remember(appManagementSupported) {
-        buildList {
-            add(NavigationTabOption("today", Res.string.nav_today, Res.string.theme_tab_today_summary))
-            add(NavigationTabOption("games", Res.string.nav_games, Res.string.theme_tab_games_summary))
-            add(NavigationTabOption("apps", Res.string.nav_apps, Res.string.theme_tab_apps_summary))
-            if (appManagementSupported) {
-                add(NavigationTabOption("updates", Res.string.nav_updates, Res.string.theme_tab_updates_summary))
-            }
-            add(NavigationTabOption("search", Res.string.nav_search, Res.string.theme_tab_search_summary))
-        }
+    val tabOptions = buildList {
+        add(NavigationTabOption("today", Res.string.nav_today, Res.string.theme_tab_today_summary))
+        add(NavigationTabOption("games", Res.string.nav_games, Res.string.theme_tab_games_summary))
+        add(NavigationTabOption("apps", Res.string.nav_apps, Res.string.theme_tab_apps_summary))
+        add(NavigationTabOption("updates", Res.string.nav_updates, Res.string.theme_tab_updates_summary))
+        add(NavigationTabOption("search", Res.string.nav_search, Res.string.theme_tab_search_summary))
     }
 
     MarketScaffold(

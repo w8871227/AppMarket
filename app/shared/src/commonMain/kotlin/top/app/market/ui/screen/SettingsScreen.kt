@@ -210,7 +210,6 @@ fun SettingsTab(
     updatesViewModel: UpdatesViewModel,
     installerSettingsViewModel: InstallerSettingsViewModel,
     bottomPadding: Dp,
-    appManagementSupported: Boolean = true,
     isCurrentPage: Boolean = true,
     onNavigateDeviceProfile: () -> Unit,
     onNavigateInstaller: () -> Unit,
@@ -277,7 +276,6 @@ fun SettingsTab(
             searchCapabilities.supportsReservationFilter
 
     val searchEntries = settingsSearchEntries(
-        appManagementSupported = appManagementSupported,
         enabledTabs = enabledTabs,
         updatesViewModel = updatesViewModel,
         updatesState = updatesState,
@@ -394,16 +392,14 @@ fun SettingsTab(
                                             onSelectedIndexChange = { updatesViewModel.setCategorySource(categorySourceOptions[it]) },
                                         )
                                     }
-                                    if (appManagementSupported) {
-                                        item(key = "update-source") {
-                                            OverlayDropdownPreference(
-                                                title = stringResource(Res.string.update_source),
-                                                summary = stringResource(Res.string.update_source_summary),
-                                                items = updateSourceOptions.map { appSourceLabel(it) },
-                                                selectedIndex = updateSourceOptions.indexOf(selectedUpdateSource).coerceAtLeast(0),
-                                                onSelectedIndexChange = { updatesViewModel.setUpdateSource(updateSourceOptions[it]) },
-                                            )
-                                        }
+                                    item(key = "update-source") {
+                                        OverlayDropdownPreference(
+                                            title = stringResource(Res.string.update_source),
+                                            summary = stringResource(Res.string.update_source_summary),
+                                            items = updateSourceOptions.map { appSourceLabel(it) },
+                                            selectedIndex = updateSourceOptions.indexOf(selectedUpdateSource).coerceAtLeast(0),
+                                            onSelectedIndexChange = { updatesViewModel.setUpdateSource(updateSourceOptions[it]) },
+                                        )
                                     }
                                     item(key = "search-sources") {
                                         OverlayDropdownPreference(
@@ -429,66 +425,64 @@ fun SettingsTab(
                             }
                         }
 
-                        if (appManagementSupported) {
-                            item(key = "section-updates") {
-                                PreferenceCategory(
-                                    title = stringResource(Res.string.nav_updates),
-                                    modifier = Modifier.padding(top = PreferenceCategoryDefaults.TopMarginLarge),
-                                )
-                            }
-                            item(key = "updates-card") {
-                                val deltaSupported = installerState.deltaUpdateSupported && selectedUpdateSource.capabilities.supportsDeltaUpdates
-                                Card(modifier = Modifier.fillMaxWidth().padding(horizontal = PageHorizontalPadding)) {
-                                    CardListGroup {
-                                        item(key = "show-system-apps") {
+                        item(key = "section-updates") {
+                            PreferenceCategory(
+                                title = stringResource(Res.string.nav_updates),
+                                modifier = Modifier.padding(top = PreferenceCategoryDefaults.TopMarginLarge),
+                            )
+                        }
+                        item(key = "updates-card") {
+                            val deltaSupported = installerState.deltaUpdateSupported && selectedUpdateSource.capabilities.supportsDeltaUpdates
+                            Card(modifier = Modifier.fillMaxWidth().padding(horizontal = PageHorizontalPadding)) {
+                                CardListGroup {
+                                    item(key = "show-system-apps") {
+                                        SwitchPreference(
+                                            title = stringResource(Res.string.show_system_apps),
+                                            summary = stringResource(Res.string.show_system_apps_summary),
+                                            checked = updatesState.showSystemUpdates,
+                                            onCheckedChange = updatesViewModel::setShowSystemUpdates,
+                                        )
+                                    }
+                                    if (deltaSupported) {
+                                        item(key = "delta-update") {
                                             SwitchPreference(
-                                                title = stringResource(Res.string.show_system_apps),
-                                                summary = stringResource(Res.string.show_system_apps_summary),
-                                                checked = updatesState.showSystemUpdates,
-                                                onCheckedChange = updatesViewModel::setShowSystemUpdates,
+                                                title = stringResource(Res.string.installer_delta_update),
+                                                summary = stringResource(Res.string.installer_delta_update_summary),
+                                                checked = installerState.deltaUpdateEnabled,
+                                                onCheckedChange = installerSettingsViewModel::setDeltaUpdateEnabled,
                                             )
                                         }
-                                        if (deltaSupported) {
-                                            item(key = "delta-update") {
+                                        if (installerState.deltaUpdateEnabled) {
+                                            item(key = "delta-fallback-notice") {
                                                 SwitchPreference(
-                                                    title = stringResource(Res.string.installer_delta_update),
-                                                    summary = stringResource(Res.string.installer_delta_update_summary),
-                                                    checked = installerState.deltaUpdateEnabled,
-                                                    onCheckedChange = installerSettingsViewModel::setDeltaUpdateEnabled,
+                                                    title = stringResource(Res.string.installer_delta_fallback_notice),
+                                                    summary = stringResource(Res.string.installer_delta_fallback_notice_summary),
+                                                    checked = installerState.deltaFallbackNoticeEnabled,
+                                                    onCheckedChange = installerSettingsViewModel::setDeltaFallbackNoticeEnabled,
                                                 )
                                             }
-                                            if (installerState.deltaUpdateEnabled) {
-                                                item(key = "delta-fallback-notice") {
-                                                    SwitchPreference(
-                                                        title = stringResource(Res.string.installer_delta_fallback_notice),
-                                                        summary = stringResource(Res.string.installer_delta_fallback_notice_summary),
-                                                        checked = installerState.deltaFallbackNoticeEnabled,
-                                                        onCheckedChange = installerSettingsViewModel::setDeltaFallbackNoticeEnabled,
-                                                    )
-                                                }
-                                            }
                                         }
-                                        item(key = "ignored-apps") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.ignored_apps),
-                                                summary = stringResource(Res.string.ignored_apps_summary),
-                                                onClick = onNavigateIgnored,
-                                            )
-                                        }
-                                        item(key = "manual-update") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.manual_update),
-                                                summary = stringResource(Res.string.manual_update_summary),
-                                                onClick = onNavigateManualUpdate,
-                                            )
-                                        }
-                                        item(key = "update-history") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.update_history),
-                                                summary = stringResource(Res.string.update_history_summary),
-                                                onClick = onNavigateUpdateHistory,
-                                            )
-                                        }
+                                    }
+                                    item(key = "ignored-apps") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.ignored_apps),
+                                            summary = stringResource(Res.string.ignored_apps_summary),
+                                            onClick = onNavigateIgnored,
+                                        )
+                                    }
+                                    item(key = "manual-update") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.manual_update),
+                                            summary = stringResource(Res.string.manual_update_summary),
+                                            onClick = onNavigateManualUpdate,
+                                        )
+                                    }
+                                    item(key = "update-history") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.update_history),
+                                            summary = stringResource(Res.string.update_history_summary),
+                                            onClick = onNavigateUpdateHistory,
+                                        )
                                     }
                                 }
                             }
@@ -606,46 +600,42 @@ fun SettingsTab(
                                             onClick = onNavigateDownloadingApps,
                                         )
                                     }
-                                    if (appManagementSupported) {
-                                        item(key = "installed-apps") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.installed_apps),
-                                                summary = stringResource(Res.string.installed_apps_summary),
-                                                onClick = onNavigateInstalledApps,
-                                            )
-                                        }
+                                    item(key = "installed-apps") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.installed_apps),
+                                            summary = stringResource(Res.string.installed_apps_summary),
+                                            onClick = onNavigateInstalledApps,
+                                        )
                                     }
-                                    if (installerState.installationSupported) {
-                                        item(key = "saved-packages") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.saved_packages),
-                                                summary = stringResource(Res.string.saved_packages_summary),
-                                                onClick = onNavigateSavedPackages,
+                                    item(key = "saved-packages") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.saved_packages),
+                                            summary = stringResource(Res.string.saved_packages_summary),
+                                            onClick = onNavigateSavedPackages,
+                                        )
+                                    }
+                                    item(key = "installer-section") {
+                                        ArrowPreference(
+                                            title = stringResource(Res.string.installer_section),
+                                            summary = stringResource(Res.string.installer_section_summary),
+                                            onClick = onNavigateInstaller,
+                                        )
+                                    }
+                                    if (installerState.focusNotificationSupported) {
+                                        item(key = "xiaomi-island") {
+                                            SwitchPreference(
+                                                // OS3 带岛胶囊称「超级岛」，OS2 仅焦点通知
+                                                title = stringResource(
+                                                    if (installerState.xiaomiIslandSupported) {
+                                                        Res.string.xiaomi_island_optimization
+                                                    } else {
+                                                        Res.string.focus_notification_optimization
+                                                    },
+                                                ),
+                                                summary = stringResource(Res.string.xiaomi_island_optimization_summary),
+                                                checked = installerState.xiaomiIslandOptimizationEnabled,
+                                                onCheckedChange = installerSettingsViewModel::setXiaomiIslandOptimizationEnabled,
                                             )
-                                        }
-                                        item(key = "installer-section") {
-                                            ArrowPreference(
-                                                title = stringResource(Res.string.installer_section),
-                                                summary = stringResource(Res.string.installer_section_summary),
-                                                onClick = onNavigateInstaller,
-                                            )
-                                        }
-                                        if (installerState.focusNotificationSupported) {
-                                            item(key = "xiaomi-island") {
-                                                SwitchPreference(
-                                                    // OS3 带岛胶囊称「超级岛」，OS2 仅焦点通知
-                                                    title = stringResource(
-                                                        if (installerState.xiaomiIslandSupported) {
-                                                            Res.string.xiaomi_island_optimization
-                                                        } else {
-                                                            Res.string.focus_notification_optimization
-                                                        },
-                                                    ),
-                                                    summary = stringResource(Res.string.xiaomi_island_optimization_summary),
-                                                    checked = installerState.xiaomiIslandOptimizationEnabled,
-                                                    onCheckedChange = installerSettingsViewModel::setXiaomiIslandOptimizationEnabled,
-                                                )
-                                            }
                                         }
                                     }
                                 }
@@ -659,11 +649,11 @@ fun SettingsTab(
                             )
                         }
                         item(key = "general-card") {
-                            // 桌面端无「更新」页，且根据用户启用的分頁相應剔除
-                            val homePageOptions = remember(appManagementSupported, enabledTabs) {
+                            // 根据用户启用的分頁相應剔除首页选项
+                            val homePageOptions = remember(enabledTabs) {
                                 buildList {
                                     if ("today" in enabledTabs) add(HomePage.TODAY)
-                                    if (appManagementSupported && "updates" in enabledTabs) add(HomePage.UPDATES)
+                                    if ("updates" in enabledTabs) add(HomePage.UPDATES)
                                     if ("search" in enabledTabs) add(HomePage.SEARCH)
                                 }.ifEmpty { listOf(HomePage.TODAY) }
                             }
@@ -890,7 +880,6 @@ private fun switchEntry(
 
 @Composable
 private fun settingsSearchEntries(
-    appManagementSupported: Boolean,
     enabledTabs: Set<String>,
     updatesViewModel: UpdatesViewModel,
     updatesState: UpdatesUiState,
@@ -939,7 +928,7 @@ private fun settingsSearchEntries(
     val searchCapabilities = selectedSource.capabilities
     val homePageOptions = buildList {
         if ("today" in enabledTabs) add(HomePage.TODAY)
-        if (appManagementSupported && "updates" in enabledTabs) add(HomePage.UPDATES)
+        if ("updates" in enabledTabs) add(HomePage.UPDATES)
         if ("search" in enabledTabs) add(HomePage.SEARCH)
     }.ifEmpty { listOf(HomePage.TODAY) }
     val languageOptions = listOf(
@@ -984,17 +973,15 @@ private fun settingsSearchEntries(
                 onSelect = { index -> updatesViewModel.setCategorySource(AppSource.CategorySources[index]) },
             )
         )
-        if (appManagementSupported) {
-            add(
-                SettingsSearchEntry.Dropdown(
-                    title = stringResource(Res.string.update_source),
-                    summary = stringResource(Res.string.update_source_summary),
-                    items = updateSourceOptions.map { appSourceLabel(it) },
-                    selectedIndex = updateSourceOptions.indexOf(selectedUpdateSource).coerceAtLeast(0),
-                    onSelect = { index -> updatesViewModel.setUpdateSource(updateSourceOptions[index]) },
-                )
+        add(
+            SettingsSearchEntry.Dropdown(
+                title = stringResource(Res.string.update_source),
+                summary = stringResource(Res.string.update_source_summary),
+                items = updateSourceOptions.map { appSourceLabel(it) },
+                selectedIndex = updateSourceOptions.indexOf(selectedUpdateSource).coerceAtLeast(0),
+                onSelect = { index -> updatesViewModel.setUpdateSource(updateSourceOptions[index]) },
             )
-        }
+        )
         add(
             SettingsSearchEntry.Dropdown(
                 title = stringResource(Res.string.search_sources),
@@ -1021,57 +1008,55 @@ private fun settingsSearchEntries(
                 )
             )
         }
-        if (appManagementSupported) {
+        add(
+            switchEntry(
+                title = stringResource(Res.string.show_system_apps),
+                summary = stringResource(Res.string.show_system_apps_summary),
+                checked = updatesState.showSystemUpdates,
+                scope = coroutineScope,
+            ) { updatesViewModel.setShowSystemUpdates(it) }
+        )
+        if (installerState.deltaUpdateSupported && selectedUpdateSource.capabilities.supportsDeltaUpdates) {
             add(
                 switchEntry(
-                    title = stringResource(Res.string.show_system_apps),
-                    summary = stringResource(Res.string.show_system_apps_summary),
-                    checked = updatesState.showSystemUpdates,
+                    title = stringResource(Res.string.installer_delta_update),
+                    summary = stringResource(Res.string.installer_delta_update_summary),
+                    checked = installerState.deltaUpdateEnabled,
                     scope = coroutineScope,
-                ) { updatesViewModel.setShowSystemUpdates(it) }
+                ) { installerSettingsViewModel.setDeltaUpdateEnabled(it) }
             )
-            if (installerState.deltaUpdateSupported && selectedUpdateSource.capabilities.supportsDeltaUpdates) {
+            if (installerState.deltaUpdateEnabled) {
                 add(
                     switchEntry(
-                        title = stringResource(Res.string.installer_delta_update),
-                        summary = stringResource(Res.string.installer_delta_update_summary),
-                        checked = installerState.deltaUpdateEnabled,
+                        title = stringResource(Res.string.installer_delta_fallback_notice),
+                        summary = stringResource(Res.string.installer_delta_fallback_notice_summary),
+                        checked = installerState.deltaFallbackNoticeEnabled,
                         scope = coroutineScope,
-                    ) { installerSettingsViewModel.setDeltaUpdateEnabled(it) }
+                    ) { installerSettingsViewModel.setDeltaFallbackNoticeEnabled(it) }
                 )
-                if (installerState.deltaUpdateEnabled) {
-                    add(
-                        switchEntry(
-                            title = stringResource(Res.string.installer_delta_fallback_notice),
-                            summary = stringResource(Res.string.installer_delta_fallback_notice_summary),
-                            checked = installerState.deltaFallbackNoticeEnabled,
-                            scope = coroutineScope,
-                        ) { installerSettingsViewModel.setDeltaFallbackNoticeEnabled(it) }
-                    )
-                }
             }
-            add(
-                SettingsSearchEntry.Link(
-                    title = stringResource(Res.string.ignored_apps),
-                    summary = stringResource(Res.string.ignored_apps_summary),
-                    onClick = onNavigateIgnored,
-                )
-            )
-            add(
-                SettingsSearchEntry.Link(
-                    title = stringResource(Res.string.manual_update),
-                    summary = stringResource(Res.string.manual_update_summary),
-                    onClick = onNavigateManualUpdate,
-                )
-            )
-            add(
-                SettingsSearchEntry.Link(
-                    title = stringResource(Res.string.update_history),
-                    summary = stringResource(Res.string.update_history_summary),
-                    onClick = onNavigateUpdateHistory,
-                )
-            )
         }
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.ignored_apps),
+                summary = stringResource(Res.string.ignored_apps_summary),
+                onClick = onNavigateIgnored,
+            )
+        )
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.manual_update),
+                summary = stringResource(Res.string.manual_update_summary),
+                onClick = onNavigateManualUpdate,
+            )
+        )
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.update_history),
+                summary = stringResource(Res.string.update_history_summary),
+                onClick = onNavigateUpdateHistory,
+            )
+        )
         if (searchCapabilities.supportsSearchAdsFilter) {
             add(
                 switchEntry(
@@ -1147,120 +1132,116 @@ private fun settingsSearchEntries(
                 onClick = onNavigateDownloadingApps,
             )
         )
-        if (installerState.installationSupported) {
-            add(
-                SettingsSearchEntry.Link(
-                    title = stringResource(Res.string.saved_packages),
-                    summary = stringResource(Res.string.saved_packages_summary),
-                    onClick = onNavigateSavedPackages,
-                )
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.saved_packages),
+                summary = stringResource(Res.string.saved_packages_summary),
+                onClick = onNavigateSavedPackages,
             )
-            if (appManagementSupported) {
-                add(
-                    SettingsSearchEntry.Link(
-                        title = stringResource(Res.string.installed_apps),
-                        summary = stringResource(Res.string.installed_apps_summary),
-                        onClick = onNavigateInstalledApps,
-                    )
-                )
-            }
-            add(
-                SettingsSearchEntry.Link(
-                    title = stringResource(Res.string.installer_section),
-                    summary = stringResource(Res.string.installer_section_summary),
-                    onClick = onNavigateInstaller,
-                )
+        )
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.installed_apps),
+                summary = stringResource(Res.string.installed_apps_summary),
+                onClick = onNavigateInstalledApps,
             )
-            if (installerState.focusNotificationSupported) {
-                add(
-                    switchEntry(
-                        title = stringResource(
-                            if (installerState.xiaomiIslandSupported) {
-                                Res.string.xiaomi_island_optimization
-                            } else {
-                                Res.string.focus_notification_optimization
-                            }
-                        ),
-                        summary = stringResource(Res.string.xiaomi_island_optimization_summary),
-                        checked = installerState.xiaomiIslandOptimizationEnabled,
-                        scope = coroutineScope,
-                    ) { installerSettingsViewModel.setXiaomiIslandOptimizationEnabled(it) }
-                )
-            }
+        )
+        add(
+            SettingsSearchEntry.Link(
+                title = stringResource(Res.string.installer_section),
+                summary = stringResource(Res.string.installer_section_summary),
+                onClick = onNavigateInstaller,
+            )
+        )
+        if (installerState.focusNotificationSupported) {
+            add(
+                switchEntry(
+                    title = stringResource(
+                        if (installerState.xiaomiIslandSupported) {
+                            Res.string.xiaomi_island_optimization
+                        } else {
+                            Res.string.focus_notification_optimization
+                        }
+                    ),
+                    summary = stringResource(Res.string.xiaomi_island_optimization_summary),
+                    checked = installerState.xiaomiIslandOptimizationEnabled,
+                    scope = coroutineScope,
+                ) { installerSettingsViewModel.setXiaomiIslandOptimizationEnabled(it) }
+            )
+        }
+        add(
+            SettingsSearchEntry.Dropdown(
+                title = stringResource(Res.string.installer_section),
+                summary = stringResource(Res.string.installer_mode_third_party_summary),
+                items = installerModeItems,
+                selectedIndex = installerModes.indexOf(installerState.mode).coerceAtLeast(0),
+                onSelect = { index ->
+                    when (installerModes.getOrNull(index)) {
+                        InstallerMode.THIRD_PARTY -> onNavigateInstaller()
+                        null -> Unit
+                        else -> installerSettingsViewModel.setMode(installerModes[index])
+                    }
+                },
+            )
+        )
+        if (installerState.mode == InstallerMode.ROOT || installerState.mode == InstallerMode.SHIZUKU) {
+            val fallbackModes = listOf(
+                InstallerFallbackMode.STANDARD,
+                InstallerFallbackMode.THIRD_PARTY,
+                InstallerFallbackMode.NONE,
+            )
+            val fallbackItems = listOf(
+                stringResource(Res.string.installer_fallback_standard),
+                stringResource(Res.string.installer_fallback_third_party),
+                stringResource(Res.string.installer_fallback_none),
+            )
             add(
                 SettingsSearchEntry.Dropdown(
-                    title = stringResource(Res.string.installer_section),
-                    summary = stringResource(Res.string.installer_mode_third_party_summary),
-                    items = installerModeItems,
-                    selectedIndex = installerModes.indexOf(installerState.mode).coerceAtLeast(0),
+                    title = stringResource(Res.string.installer_fallback),
+                    summary = stringResource(Res.string.installer_fallback_standard_summary),
+                    items = fallbackItems,
+                    selectedIndex = fallbackModes.indexOf(installerState.fallbackMode).coerceAtLeast(0),
                     onSelect = { index ->
-                        when (installerModes.getOrNull(index)) {
-                            InstallerMode.THIRD_PARTY -> onNavigateInstaller()
+                        when (val selected = fallbackModes.getOrNull(index)) {
+                            InstallerFallbackMode.THIRD_PARTY -> {
+                                if (installerState.fallbackThirdPartyPackage.isBlank()) {
+                                    onNavigateInstaller()
+                                } else {
+                                    installerSettingsViewModel.setFallbackMode(selected)
+                                }
+                            }
                             null -> Unit
-                            else -> installerSettingsViewModel.setMode(installerModes[index])
+                            else -> installerSettingsViewModel.setFallbackMode(selected)
                         }
                     },
                 )
             )
-            if (installerState.mode == InstallerMode.ROOT || installerState.mode == InstallerMode.SHIZUKU) {
-                val fallbackModes = listOf(
-                    InstallerFallbackMode.STANDARD,
-                    InstallerFallbackMode.THIRD_PARTY,
-                    InstallerFallbackMode.NONE,
-                )
-                val fallbackItems = listOf(
-                    stringResource(Res.string.installer_fallback_standard),
-                    stringResource(Res.string.installer_fallback_third_party),
-                    stringResource(Res.string.installer_fallback_none),
-                )
-                add(
-                    SettingsSearchEntry.Dropdown(
-                        title = stringResource(Res.string.installer_fallback),
-                        summary = stringResource(Res.string.installer_fallback_standard_summary),
-                        items = fallbackItems,
-                        selectedIndex = fallbackModes.indexOf(installerState.fallbackMode).coerceAtLeast(0),
-                        onSelect = { index ->
-                            when (val selected = fallbackModes.getOrNull(index)) {
-                                InstallerFallbackMode.THIRD_PARTY -> {
-                                    if (installerState.fallbackThirdPartyPackage.isBlank()) {
-                                        onNavigateInstaller()
-                                    } else {
-                                        installerSettingsViewModel.setFallbackMode(selected)
-                                    }
-                                }
-                                null -> Unit
-                                else -> installerSettingsViewModel.setFallbackMode(selected)
-                            }
-                        },
-                    )
-                )
-            }
+        }
+        add(
+            switchEntry(
+                title = stringResource(Res.string.installer_save_to_downloads),
+                summary = stringResource(Res.string.installer_save_to_downloads_summary),
+                checked = installerState.saveToDownloads,
+                scope = coroutineScope,
+            ) { installerSettingsViewModel.setSaveToDownloads(it) }
+        )
+        add(
+            switchEntry(
+                title = stringResource(Res.string.installer_auto_launch_confirm),
+                summary = stringResource(Res.string.installer_auto_launch_confirm_summary),
+                checked = installerState.autoLaunchConfirmUi,
+                scope = coroutineScope,
+            ) { installerSettingsViewModel.setAutoLaunchConfirmUi(it) }
+        )
+        if (installerState.mode == InstallerMode.STANDARD && installerState.userActionNotRequiredConfigurable) {
             add(
                 switchEntry(
-                    title = stringResource(Res.string.installer_save_to_downloads),
-                    summary = stringResource(Res.string.installer_save_to_downloads_summary),
-                    checked = installerState.saveToDownloads,
+                    title = stringResource(Res.string.installer_no_user_action),
+                    summary = stringResource(Res.string.installer_no_user_action_summary),
+                    checked = installerState.userActionNotRequiredEnabled,
                     scope = coroutineScope,
-                ) { installerSettingsViewModel.setSaveToDownloads(it) }
+                ) { installerSettingsViewModel.setUserActionNotRequiredEnabled(it) }
             )
-            add(
-                switchEntry(
-                    title = stringResource(Res.string.installer_auto_launch_confirm),
-                    summary = stringResource(Res.string.installer_auto_launch_confirm_summary),
-                    checked = installerState.autoLaunchConfirmUi,
-                    scope = coroutineScope,
-                ) { installerSettingsViewModel.setAutoLaunchConfirmUi(it) }
-            )
-            if (installerState.mode == InstallerMode.STANDARD && installerState.userActionNotRequiredConfigurable) {
-                add(
-                    switchEntry(
-                        title = stringResource(Res.string.installer_no_user_action),
-                        summary = stringResource(Res.string.installer_no_user_action_summary),
-                        checked = installerState.userActionNotRequiredEnabled,
-                        scope = coroutineScope,
-                    ) { installerSettingsViewModel.setUserActionNotRequiredEnabled(it) }
-                )
-            }
         }
         add(
             SettingsSearchEntry.Dropdown(

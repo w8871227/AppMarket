@@ -25,17 +25,10 @@ kotlin {
         compilerOptions {
             jvmTarget.set(targetJvm)
         }
-    }
-
-    jvm("desktop") {
-        compilerOptions {
-            jvmTarget.set(targetJvm)
-            freeCompilerArgs.add("-Xjdk-release=${ProjectConfig.JVM_TARGET}")
-        }
+        withHostTest {}
     }
 
     sourceSets {
-        val desktopMain = getByName("desktopMain")
         val commonMain = getByName("commonMain") {
             kotlin.srcDir(generatedSrcDir.map { it.dir("kotlin") })
         }
@@ -68,11 +61,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
         }
 
-        desktopMain.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
-
-        getByName("desktopTest").dependencies {
+        getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }
@@ -101,16 +90,5 @@ val generateVersionInfo = tasks.register<GenerateVersionInfoTask>("generateVersi
 
 tasks.named("generateComposeResClass").configure {
     dependsOn(generateVersionInfo)
-}
-
-configurations.configureEach {
-    if (name.startsWith("desktop", ignoreCase = true)) {
-        resolutionStrategy.dependencySubstitution {
-            substitute(module("io.github.suqi8.coui.kmp:coui-shader"))
-                .using(project(":compat:coui-shader"))
-            substitute(module("io.github.suqi8.coui.kmp:coui-shader-desktop"))
-                .using(project(":compat:coui-shader"))
-        }
-    }
 }
 

@@ -103,7 +103,6 @@ import io.github.suqi8.coui.kmp.icon.extended.Update
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import kotlin.math.abs
 
-// 主页签集合按平台能力裁剪：桌面端（无法扫描已装应用 / 安装）不含「更新」。
 private enum class MainTab { Today, Games, Apps, Updates, Search, Settings }
 
 @Composable
@@ -125,13 +124,12 @@ fun MainPage(
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
     val updatesState by updatesViewModel.uiState.collectAsStateWithLifecycle()
     val enabledTabs by themePreferences.enabledTabs.collectAsStateWithLifecycle()
-    val appManagementSupported = uiPlatform.packageInstallationSupported
-    val tabs = remember(appManagementSupported, enabledTabs) {
+    val tabs = remember(enabledTabs) {
         buildList {
             if ("today" in enabledTabs) add(MainTab.Today)
             if ("games" in enabledTabs) add(MainTab.Games)
             if ("apps" in enabledTabs) add(MainTab.Apps)
-            if (appManagementSupported && "updates" in enabledTabs) add(MainTab.Updates)
+            if ("updates" in enabledTabs) add(MainTab.Updates)
             if ("search" in enabledTabs) add(MainTab.Search)
             add(MainTab.Settings)
         }.ifEmpty {
@@ -199,9 +197,9 @@ fun MainPage(
         mainPagerState.syncPage()
     }
 
-    // Update checking (and its permission dance) only applies where app management is supported.
+    // Update checking (and its permission dance) runs once on first composition.
     LaunchedEffect(Unit) {
-        if (appManagementSupported && !notificationPermissionRequested) {
+        if (!notificationPermissionRequested) {
             notificationPermissionRequested = true
             val launched = uiPlatform.requestPostNotificationsPermission {
                 startInitialCheckAfterAppListPermission()
@@ -229,7 +227,7 @@ fun MainPage(
             when (tabs.getOrElse(page) { MainTab.Settings }) {
                 MainTab.Today -> TodayTab(
                     viewModel = todayViewModel,
-                    updatesViewModel = updatesViewModel.takeIf { appManagementSupported },
+                    updatesViewModel = updatesViewModel,
                     bottomPadding = bottomPadding,
                     onClickViewUpdates = { tabs.indexOf(MainTab.Updates).takeIf { it >= 0 }?.let(mainPagerState::animateToPage) },
                     onClickArticle = { article ->
@@ -272,7 +270,6 @@ fun MainPage(
                     updatesViewModel = updatesViewModel,
                     installerSettingsViewModel = installerSettingsViewModel,
                     bottomPadding = bottomPadding,
-                    appManagementSupported = appManagementSupported,
                     isCurrentPage = selectedPage == tabs.indexOf(MainTab.Settings),
                     onNavigateDeviceProfile = { navigator.push(Route.DeviceProfile) },
                     onNavigateInstaller = { navigator.push(Route.InstallerSettings) },

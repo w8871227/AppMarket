@@ -11,7 +11,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Platform-agnostic Today / 金米奖 repository: all networking/parsing lives in commonMain ([XiaomiApi]).
- * The platform supplies the device [profileStore] and account [cookies] (empty = anonymous on desktop).
+ * The platform supplies the device [profileStore] and account [cookies] (empty = anonymous).
  */
 internal class TodayRepositoryImpl(
     private val api: XiaomiApi,

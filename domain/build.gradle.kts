@@ -15,21 +15,15 @@ kotlin {
         compilerOptions {
             jvmTarget.set(targetJvm)
         }
-    }
-
-    jvm("desktop") {
-        compilerOptions {
-            jvmTarget.set(targetJvm)
-            freeCompilerArgs.add("-Xjdk-release=${ProjectConfig.JVM_TARGET}")
-        }
+        withHostTest {}
     }
 
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
         }
-        named("desktopTest").dependencies {
-            implementation(kotlin("test-junit"))
+        getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

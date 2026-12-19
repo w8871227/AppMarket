@@ -15,19 +15,10 @@ kotlin {
         compilerOptions {
             jvmTarget.set(targetJvm)
         }
-    }
-
-    jvm("desktop") {
-        compilerOptions {
-            jvmTarget.set(targetJvm)
-            freeCompilerArgs.add("-Xjdk-release=${ProjectConfig.JVM_TARGET}")
-        }
+        withHostTest {}
     }
 
     sourceSets {
-        val jvmMain = create("jvmMain") {
-            dependsOn(commonMain.get())
-        }
         commonMain.dependencies {
             implementation(projects.domain)
             implementation(libs.koin.core)
@@ -37,20 +28,14 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.cio)
         }
-        androidMain {
-            dependsOn(jvmMain)
-            dependencies {
-                implementation(libs.androidx.datastore.preferences)
-                implementation(libs.hiddenapibypass)
-                implementation(libs.rikka.shizuku.api)
-                implementation(libs.rikka.shizuku.provider)
-                implementation(libs.ktor.client.okhttp)
-            }
+        androidMain.dependencies {
+            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.hiddenapibypass)
+            implementation(libs.rikka.shizuku.api)
+            implementation(libs.rikka.shizuku.provider)
+            implementation(libs.ktor.client.okhttp)
         }
-        named("desktopMain") {
-            dependsOn(jvmMain)
-        }
-        named("desktopTest").dependencies {
+        getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
         }

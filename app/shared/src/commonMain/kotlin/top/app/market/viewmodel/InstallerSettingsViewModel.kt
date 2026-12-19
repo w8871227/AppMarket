@@ -9,7 +9,6 @@ import top.app.market.domain.model.installer.InstallerFallbackMode
 import top.app.market.domain.model.installer.InstallerMode
 import top.app.market.domain.repository.InstallerDiscoveryRepository
 import top.app.market.domain.repository.InstallerPreferencesRepository
-import top.app.market.platform.UiPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +35,6 @@ data class InstallerSettingsUiState(
     val focusNotificationSupported: Boolean = false,
     val xiaomiIslandSupported: Boolean = false,
     val xiaomiIslandOptimizationEnabled: Boolean = false,
-    val installationSupported: Boolean = false,
     val installerCandidates: List<InstallerCandidate> = emptyList(),
     val thirdPartyInstallerPackage: String = "",
     val installerPickerTarget: InstallerPickerTarget? = null,
@@ -50,14 +48,9 @@ data class InstallerSettingsUiState(
 class InstallerSettingsViewModel(
     private val controller: InstallerPreferencesRepository,
     private val discovery: InstallerDiscoveryRepository,
-    platform: UiPlatform,
 ) : ViewModel() {
 
-    private val installationSupported = platform.packageInstallationSupported
-
-    private val _uiState = MutableStateFlow(
-        InstallerSettingsUiState(installationSupported = installationSupported)
-    )
+    private val _uiState = MutableStateFlow(InstallerSettingsUiState())
     val uiState: StateFlow<InstallerSettingsUiState> = _uiState.asStateFlow()
 
     init {
@@ -68,11 +61,7 @@ class InstallerSettingsViewModel(
     }
 
     private suspend fun loadInitialState() {
-        val candidates = if (installationSupported) {
-            runCatchingCancellable { discovery.listCandidates() }.getOrDefault(emptyList())
-        } else {
-            emptyList()
-        }
+        val candidates = runCatchingCancellable { discovery.listCandidates() }.getOrDefault(emptyList())
         val persistedPackage = controller.thirdPartyInstallerPackage()
         val selectedPackage = persistedPackage.takeIf { packageName ->
             candidates.any { it.packageName == packageName }
@@ -117,7 +106,6 @@ class InstallerSettingsViewModel(
             focusNotificationSupported = controller.focusNotificationSupported(),
             xiaomiIslandSupported = controller.xiaomiIslandSupported(),
             xiaomiIslandOptimizationEnabled = controller.xiaomiIslandOptimizationEnabled(),
-            installationSupported = installationSupported,
             installerCandidates = candidates,
             thirdPartyInstallerPackage = selectedPackage,
             attributionMode = controller.attributionMode(),
@@ -153,7 +141,6 @@ class InstallerSettingsViewModel(
     fun showFallbackThirdPartyInstallerPicker() = openInstallerPicker(InstallerPickerTarget.FALLBACK)
 
     private fun openInstallerPicker(target: InstallerPickerTarget) {
-        if (!installationSupported) return
         _uiState.update { it.copy(installerPickerTarget = target) }
         viewModelScope.launch {
             val candidates = runCatchingCancellable { discovery.listCandidates() }.getOrDefault(emptyList())

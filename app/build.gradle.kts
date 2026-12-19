@@ -1,1 +1,1 @@
-// Logical parent for the shared, Android, and desktop application shells.
+// Logical parent for the shared and Android application shells.

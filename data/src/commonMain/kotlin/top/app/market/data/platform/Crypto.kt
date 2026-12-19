@@ -2,7 +2,7 @@
 
 /**
  * Minimal cryptographic primitives needed by external market request signers.
- * JVM actuals (Android + desktop) both delegate to `java.security` / `javax.crypto`.
+ * Android actual delegates to `java.security` / `javax.crypto`.
  *
  * Used by external market protocol adapters for request signing.
  */

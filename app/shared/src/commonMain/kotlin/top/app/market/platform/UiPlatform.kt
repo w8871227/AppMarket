@@ -1,7 +1,6 @@
 package top.app.market.platform
 
 interface UiPlatform {
-    val packageInstallationSupported: Boolean
     fun showToast(message: String)
     fun openAppSettings(): Boolean
     fun openUnknownSourcesSettings(): Boolean
@@ -10,8 +9,8 @@ interface UiPlatform {
     fun requestPostNotificationsPermission(onResult: () -> Unit): Boolean
     suspend fun saveImageToPictures(url: String, fileName: String): ImageSaveResult
 
-    /** 分享一段文本：移动端拉起系统分享面板，桌面端复制到剪贴板。 */
-    fun shareText(text: String): ShareResult = ShareResult.Unsupported
+    /** 分享一段文本：拉起系统分享面板。 */
+    fun shareText(text: String): ShareResult = ShareResult.Failed
 
     /** 复制文本到系统剪贴板；支持时返回 true。 */
     fun copyToClipboard(text: String): Boolean = false

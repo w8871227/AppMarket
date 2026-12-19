@@ -33,8 +33,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Platform-agnostic market repository: all networking/parsing lives in commonMain ([XiaomiApi]).
- * The platform supplies the account [cookies] (empty = anonymous on desktop) and the locally
- * [installedPackages] used only for update checking (empty on desktop).
+ * The platform supplies the account [cookies] (empty = anonymous) and the locally
+ * [installedPackages] used only for update checking.
  */
 internal class MarketRepositoryImpl(
     private val api: XiaomiApi,

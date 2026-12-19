@@ -131,7 +131,6 @@ import top.app.market.resources.introduction
 import top.app.market.resources.more_options
 import top.app.market.resources.share
 import top.app.market.resources.share_failed
-import top.app.market.resources.share_link_copied
 import top.app.market.resources.no_other_app_store
 import top.app.market.resources.num_comments
 import top.app.market.resources.open
@@ -283,7 +282,6 @@ fun AppDetailScreen(
     val saveFailedText = stringResource(Res.string.image_save_failed)
     val saveUnsupportedText = stringResource(Res.string.image_save_unsupported)
     val noOtherAppStoreText = stringResource(Res.string.no_other_app_store)
-    val canOpenOtherAppStore = uiPlatform.packageInstallationSupported
     val openInOtherAppStore: (String) -> Unit = { targetPackageName ->
         if (!uiPlatform.openInOtherAppStore(targetPackageName)) {
             uiPlatform.showToast(noOtherAppStoreText)
@@ -299,7 +297,6 @@ fun AppDetailScreen(
             uiPlatform.showToast(message)
         }
     }
-    val shareCopiedText = stringResource(Res.string.share_link_copied)
     val shareFailedText = stringResource(Res.string.share_failed)
     val shareApp: () -> Unit = {
         current?.app?.let { app ->
@@ -307,8 +304,7 @@ fun AppDetailScreen(
             val link = MarketLink(app.packageName, app.source, app.appId.takeIf { app.source == AppSource.TAPTAP } ?: 0L)
             when (uiPlatform.shareText("$collapsedTitle\n${link.toUnifiedUri()}")) {
                 ShareResult.Shared -> Unit
-                ShareResult.Copied -> uiPlatform.showToast(shareCopiedText)
-                ShareResult.Failed, ShareResult.Unsupported -> uiPlatform.showToast(shareFailedText)
+                ShareResult.Failed -> uiPlatform.showToast(shareFailedText)
             }
         }
     }
@@ -357,7 +353,6 @@ fun AppDetailScreen(
                     }
                     if (current != null) {
                         DetailMoreMenu(
-                            canOpenOtherAppStore = canOpenOtherAppStore,
                             canRedownload = canRedownload,
                             canCancelDownload = canCancelDownload,
                             onShare = shareApp,
@@ -376,7 +371,6 @@ fun AppDetailScreen(
                                 actionText = actionText,
                                 actionKind = actionKind,
                                 downloadStateProvider = currentDownloadState,
-                                canOpenOtherAppStore = canOpenOtherAppStore,
                                 canRedownload = canRedownload,
                                 canCancelDownload = canCancelDownload,
                                 onShare = shareApp,
@@ -1431,7 +1425,6 @@ private fun AppDetailHeading(
     actionText: String,
     actionKind: AppActionKind,
     downloadStateProvider: State<DownloadState?>,
-    canOpenOtherAppStore: Boolean,
     canRedownload: Boolean,
     canCancelDownload: Boolean,
     onShare: () -> Unit,
@@ -1503,7 +1496,6 @@ private fun AppDetailHeading(
                     minHeight = 32.dp,
                 )
                 DetailMoreMenu(
-                    canOpenOtherAppStore = canOpenOtherAppStore,
                     canRedownload = canRedownload,
                     canCancelDownload = canCancelDownload,
                     onShare = onShare,
@@ -1519,7 +1511,6 @@ private fun AppDetailHeading(
 /** 顶栏与展开头部共用的 ⋮ 菜单按钮，弹窗锚定在按钮处。 */
 @Composable
 private fun DetailMoreMenu(
-    canOpenOtherAppStore: Boolean,
     canRedownload: Boolean,
     canCancelDownload: Boolean,
     onShare: () -> Unit,
@@ -1552,8 +1543,7 @@ private fun DetailMoreMenu(
         ) {
             ListPopupColumn {
                 val optionSize =
-                    1 +
-                            (if (canOpenOtherAppStore) 1 else 0) +
+                    2 +
                             (if (canRedownload) 1 else 0) +
                             (if (canCancelDownload) 1 else 0)
                 var optionIndex = 0
@@ -1567,18 +1557,16 @@ private fun DetailMoreMenu(
                         onShare()
                     },
                 )
-                if (canOpenOtherAppStore) {
-                    DropdownImpl(
-                        text = stringResource(Res.string.open_in_other_app_store),
-                        optionSize = optionSize,
-                        isSelected = false,
-                        index = optionIndex++,
-                        onSelectedIndexChange = {
-                            showMenu = false
-                            onOpenOtherAppStore()
-                        },
-                    )
-                }
+                DropdownImpl(
+                    text = stringResource(Res.string.open_in_other_app_store),
+                    optionSize = optionSize,
+                    isSelected = false,
+                    index = optionIndex++,
+                    onSelectedIndexChange = {
+                        showMenu = false
+                        onOpenOtherAppStore()
+                    },
+                )
                 if (canRedownload) {
                     DropdownImpl(
                         text = stringResource(Res.string.reinstall),
