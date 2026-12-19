@@ -67,16 +67,24 @@ android {
     val keystorePwd = properties.getProperty("KEYSTORE_PASS") ?: System.getenv("KEYSTORE_PASS")
     val alias = properties.getProperty("KEY_ALIAS") ?: System.getenv("KEY_ALIAS")
     val pwd = properties.getProperty("KEY_PASSWORD") ?: System.getenv("KEY_PASSWORD")
+    val releaseKeystore = keystorePath
+        ?.takeIf { it.isNotBlank() }
+        ?.let { file(it) }
+        ?.takeIf {
+            it.isFile &&
+                it.length() > 0L &&
+                !keystorePwd.isNullOrBlank() &&
+                !alias.isNullOrBlank() &&
+                !pwd.isNullOrBlank()
+        }
     signingConfigs {
-        if (keystorePath != null) {
+        if (releaseKeystore != null) {
             register("github") {
-                storeFile = file(keystorePath)
+                storeFile = releaseKeystore
                 storePassword = keystorePwd
                 keyAlias = alias
                 keyPassword = pwd
             }
-        } else {
-            register("release")
         }
         configureEach {
             enableV1Signing = false
@@ -92,10 +100,11 @@ android {
             isShrinkResources = true
             vcsInfo.include = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules-android.pro")
-            signingConfig = signingConfigs.getByName(if (keystorePath != null) "github" else "debug")
+            // 未配置有效签名密钥时产出未签名 APK，不再阻塞 CI 编译
+            signingConfig = if (releaseKeystore != null) signingConfigs.getByName("github") else null
         }
         debug {
-            if (keystorePath != null) signingConfig = signingConfigs.getByName("github")
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("github")
         }
     }
 
