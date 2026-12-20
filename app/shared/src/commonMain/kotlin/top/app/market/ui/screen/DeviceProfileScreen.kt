@@ -1,7 +1,5 @@
 package top.app.market.ui.screen
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,8 +12,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -57,6 +53,7 @@ import top.app.market.resources.save
 import top.app.market.resources.saved
 import top.app.market.ui.component.AppButton
 import top.app.market.ui.component.CouiVerticalScrollBar
+import top.app.market.ui.component.ImeSafeInputPreference
 import top.app.market.ui.component.LoadingBox
 import top.app.market.ui.component.MarketScaffold
 import top.app.market.ui.component.PageHorizontalPadding
@@ -65,7 +62,6 @@ import top.app.market.ui.component.blur.panelBlur
 import top.app.market.ui.component.deferredTopPadding
 import top.app.market.ui.util.appSourceLabel
 import top.app.market.viewmodel.DeviceProfileViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -83,7 +79,6 @@ import io.github.suqi8.coui.kmp.layout.DialogDefaults
 import io.github.suqi8.coui.kmp.overlay.OverlayDialog
 import io.github.suqi8.coui.kmp.overlay.OverlayInputDialog
 import io.github.suqi8.coui.kmp.preference.ArrowPreference
-import io.github.suqi8.coui.kmp.preference.InputPreference
 import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
 import io.github.suqi8.coui.kmp.preference.PreferenceCategory
 import io.github.suqi8.coui.kmp.preference.PreferenceCategoryMarginStartType
@@ -335,7 +330,7 @@ private fun DeviceProfileSourcePage(
                             CardListGroup {
                                 oppoRequestValues.forEach { (name, value) ->
                                     item(key = "oppo-header-$name") {
-                                        ProfileInputPreference(
+                                        ImeSafeInputPreference(
                                             value = value,
                                             onValueChange = { viewModel.updateOppoRequestContext(name, it) },
                                             title = name,
@@ -358,7 +353,7 @@ private fun DeviceProfileSourcePage(
                             CardListGroup {
                                 samsungRequestValues.forEach { (name, value) ->
                                     item(key = "samsung-header-$name") {
-                                        ProfileInputPreference(
+                                        ImeSafeInputPreference(
                                             value = value,
                                             onValueChange = { viewModel.updateSamsungRequestContext(name, it) },
                                             title = name,
@@ -380,7 +375,7 @@ private fun DeviceProfileSourcePage(
                         CardListGroup {
                             DeviceProfileViewModel.fieldsFor(appSource).forEach { name ->
                                 item(key = name) {
-                                    ProfileInputPreference(
+                                    ImeSafeInputPreference(
                                         value = DeviceProfileViewModel.valueOf(profile, name),
                                         onValueChange = { viewModel.update(appSource, name, it) },
                                         title = name,
@@ -503,30 +498,4 @@ private fun DeleteTemplateDialog(
             ),
         )
     }
-}
-
-@Composable
-private fun ProfileInputPreference(
-    value: String,
-    onValueChange: (String) -> Unit,
-    title: String,
-) {
-    val bringIntoViewRequester = remember { BringIntoViewRequester() }
-    val interactionSource = remember { MutableInteractionSource() }
-    val focused by interactionSource.collectIsFocusedAsState()
-    LaunchedEffect(focused) {
-        if (focused) {
-            delay(100)
-            bringIntoViewRequester.bringIntoView()
-            delay(200)
-            bringIntoViewRequester.bringIntoView()
-        }
-    }
-    InputPreference(
-        value = value,
-        onValueChange = onValueChange,
-        title = title,
-        interactionSource = interactionSource,
-        modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester),
-    )
 }

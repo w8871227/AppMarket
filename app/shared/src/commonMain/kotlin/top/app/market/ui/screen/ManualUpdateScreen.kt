@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -43,7 +42,7 @@ import top.app.market.resources.update
 import top.app.market.ui.component.AppActionButton
 import top.app.market.ui.component.AppIcon
 import top.app.market.ui.component.CouiVerticalScrollBar
-import top.app.market.ui.component.ImeSafeTextField
+import top.app.market.ui.component.ImeSafeInputPreference
 import top.app.market.ui.component.MarketScaffold
 import top.app.market.ui.component.PageHorizontalPadding
 import top.app.market.ui.component.PageVerticalPadding
@@ -54,6 +53,7 @@ import top.app.market.viewmodel.ManualUpdateViewModel
 import org.jetbrains.compose.resources.stringResource
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
+import io.github.suqi8.coui.kmp.basic.CardListGroup
 import io.github.suqi8.coui.kmp.basic.LoadingButton
 import io.github.suqi8.coui.kmp.basic.Text
 import io.github.suqi8.coui.kmp.theme.COUITheme
@@ -96,22 +96,26 @@ fun ManualUpdateScreen(
                     bottom = innerPadding.calculateBottomPadding() + PageVerticalPadding,
                 ),
             ) {
-                item(key = "package") {
-                    ImeSafeTextField(
-                        value = state.packageName,
-                        onValueChange = viewModel::setPackageName,
-                        label = stringResource(Res.string.manual_update_package),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                item(key = "version") {
-                    ImeSafeTextField(
-                        value = state.versionCode,
-                        onValueChange = viewModel::setVersionCode,
-                        label = stringResource(Res.string.manual_update_version_code),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                item(key = "form") {
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        CardListGroup {
+                            item(key = "package") {
+                                ImeSafeInputPreference(
+                                    value = state.packageName,
+                                    onValueChange = viewModel::setPackageName,
+                                    title = stringResource(Res.string.manual_update_package),
+                                )
+                            }
+                            item(key = "version") {
+                                ImeSafeInputPreference(
+                                    value = state.versionCode,
+                                    onValueChange = viewModel::setVersionCode,
+                                    title = stringResource(Res.string.manual_update_version_code),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                )
+                            }
+                        }
+                    }
                 }
 
                 item(key = "check") {
@@ -130,7 +134,6 @@ fun ManualUpdateScreen(
                             text = state.errorMessage,
                             color = COUITheme.colorScheme.error,
                             style = COUITheme.textStyles.bodyXL,
-                            modifier = Modifier.padding(horizontal = 16.dp),
                         )
                     }
                 }
@@ -138,7 +141,6 @@ fun ManualUpdateScreen(
                 if (state.noApk) {
                     item(key = "no_apk") {
                         Column(
-                            modifier = Modifier.padding(horizontal = 16.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(

@@ -646,7 +646,7 @@ private fun ArticleBlockContent(
                 contentScale = ContentScale.Crop,
                 modifier = modifier
                     .then(if (ratio != null) Modifier.aspectRatio(ratio) else Modifier)
-                    .squircleBorder(0.2.dp, Color.Gray, 16.dp)
+                    .squircleBorder(0.2.dp, COUITheme.colorScheme.outline, 16.dp)
                     .squircleClip(16.dp),
             )
         }
