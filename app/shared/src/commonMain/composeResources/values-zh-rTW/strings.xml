@@ -226,6 +226,8 @@
     <string name="profile_save_template">另存為範本</string>
     <string name="profile_delete_template_confirm">確定刪除範本「%1$s」嗎？</string>
     <string name="profile_template_name">範本名稱</string>
+    <string name="profile_section_fields">裝置參數</string>
+    <string name="profile_section_request_headers">請求標頭參數</string>
 
     <!-- Installer -->
     <string name="installer_section">安裝方式</string>

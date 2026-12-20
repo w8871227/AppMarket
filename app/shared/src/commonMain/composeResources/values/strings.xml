@@ -236,6 +236,8 @@
     <string name="profile_save_template">Save as template</string>
     <string name="profile_delete_template_confirm">Delete template "%1$s"?</string>
     <string name="profile_template_name">Template name</string>
+    <string name="profile_section_fields">Device parameters</string>
+    <string name="profile_section_request_headers">Request headers</string>
 
     <!-- Installer -->
     <string name="installer_section">Installer</string>

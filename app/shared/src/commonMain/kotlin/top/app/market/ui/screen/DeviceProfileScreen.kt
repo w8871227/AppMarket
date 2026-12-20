@@ -1,5 +1,7 @@
 package top.app.market.ui.screen
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -42,6 +45,8 @@ import top.app.market.resources.delete
 import top.app.market.resources.device_profile
 import top.app.market.resources.profile_delete_template_confirm
 import top.app.market.resources.profile_save_template
+import top.app.market.resources.profile_section_fields
+import top.app.market.resources.profile_section_request_headers
 import top.app.market.resources.profile_source
 import top.app.market.resources.profile_source_current_device
 import top.app.market.resources.profile_source_custom
@@ -51,9 +56,7 @@ import top.app.market.resources.profile_template_name
 import top.app.market.resources.save
 import top.app.market.resources.saved
 import top.app.market.ui.component.AppButton
-import top.app.market.ui.component.AppTextButton
 import top.app.market.ui.component.CouiVerticalScrollBar
-import top.app.market.ui.component.ImeSafeTextField
 import top.app.market.ui.component.LoadingBox
 import top.app.market.ui.component.MarketScaffold
 import top.app.market.ui.component.PageHorizontalPadding
@@ -62,9 +65,11 @@ import top.app.market.ui.component.blur.panelBlur
 import top.app.market.ui.component.deferredTopPadding
 import top.app.market.ui.util.appSourceLabel
 import top.app.market.viewmodel.DeviceProfileViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import io.github.suqi8.coui.kmp.basic.BasicComponentDefaults
 import io.github.suqi8.coui.kmp.basic.ButtonDefaults
 import io.github.suqi8.coui.kmp.basic.Card
 import io.github.suqi8.coui.kmp.basic.CardListGroup
@@ -77,7 +82,11 @@ import io.github.suqi8.coui.kmp.layout.DialogButtonBarAction
 import io.github.suqi8.coui.kmp.layout.DialogDefaults
 import io.github.suqi8.coui.kmp.overlay.OverlayDialog
 import io.github.suqi8.coui.kmp.overlay.OverlayInputDialog
+import io.github.suqi8.coui.kmp.preference.ArrowPreference
+import io.github.suqi8.coui.kmp.preference.InputPreference
 import io.github.suqi8.coui.kmp.preference.OverlayDropdownPreference
+import io.github.suqi8.coui.kmp.preference.PreferenceCategory
+import io.github.suqi8.coui.kmp.preference.PreferenceCategoryMarginStartType
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.utils.overScrollVertical
 import io.github.suqi8.coui.kmp.utils.rememberCOUIFlingBehavior
@@ -316,32 +325,71 @@ private fun DeviceProfileSourcePage(
                 }
             }
             if (appSource == OPPO) {
-                items(oppoRequestValues, key = { "oppo-header-${it.first}" }) { (name, value) ->
-                    ImeSafeTextField(
-                        value = value,
-                        onValueChange = { viewModel.updateOppoRequestContext(name, it) },
-                        label = name,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                item(key = "oppo-headers") {
+                    Column {
+                        PreferenceCategory(
+                            title = stringResource(Res.string.profile_section_request_headers),
+                            marginStartType = PreferenceCategoryMarginStartType.Small,
+                        )
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            CardListGroup {
+                                oppoRequestValues.forEach { (name, value) ->
+                                    item(key = "oppo-header-$name") {
+                                        ProfileInputPreference(
+                                            value = value,
+                                            onValueChange = { viewModel.updateOppoRequestContext(name, it) },
+                                            title = name,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             if (appSource == SAMSUNG) {
-                items(samsungRequestValues, key = { "samsung-header-${it.first}" }) { (name, value) ->
-                    ImeSafeTextField(
-                        value = value,
-                        onValueChange = { viewModel.updateSamsungRequestContext(name, it) },
-                        label = name,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                item(key = "samsung-headers") {
+                    Column {
+                        PreferenceCategory(
+                            title = stringResource(Res.string.profile_section_request_headers),
+                            marginStartType = PreferenceCategoryMarginStartType.Small,
+                        )
+                        Card(modifier = Modifier.fillMaxWidth()) {
+                            CardListGroup {
+                                samsungRequestValues.forEach { (name, value) ->
+                                    item(key = "samsung-header-$name") {
+                                        ProfileInputPreference(
+                                            value = value,
+                                            onValueChange = { viewModel.updateSamsungRequestContext(name, it) },
+                                            title = name,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            items(DeviceProfileViewModel.fieldsFor(appSource), key = { it }) { name ->
-                ImeSafeTextField(
-                    value = DeviceProfileViewModel.valueOf(profile, name),
-                    onValueChange = { viewModel.update(appSource, name, it) },
-                    label = name,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+            item(key = "fields") {
+                Column {
+                    PreferenceCategory(
+                        title = stringResource(Res.string.profile_section_fields),
+                        marginStartType = PreferenceCategoryMarginStartType.Small,
+                    )
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        CardListGroup {
+                            DeviceProfileViewModel.fieldsFor(appSource).forEach { name ->
+                                item(key = name) {
+                                    ProfileInputPreference(
+                                        value = DeviceProfileViewModel.valueOf(profile, name),
+                                        onValueChange = { viewModel.update(appSource, name, it) },
+                                        title = name,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
             item(key = "save") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -351,20 +399,26 @@ private fun DeviceProfileSourcePage(
                         colors = ButtonDefaults.buttonColorsPrimary(),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    AppTextButton(
-                        text = stringResource(Res.string.profile_save_template),
-                        onClick = onSaveTemplate,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (selectedTemplate != null) {
-                        AppTextButton(
-                            text = stringResource(Res.string.delete),
-                            colors = ButtonDefaults.textButtonColors(
-                                textColor = COUITheme.colorScheme.error,
-                            ),
-                            onClick = onRequestDeleteTemplate,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        CardListGroup {
+                            item(key = "save-template") {
+                                ArrowPreference(
+                                    title = stringResource(Res.string.profile_save_template),
+                                    onClick = onSaveTemplate,
+                                )
+                            }
+                            if (selectedTemplate != null) {
+                                item(key = "delete-template") {
+                                    ArrowPreference(
+                                        title = stringResource(Res.string.delete),
+                                        titleColor = BasicComponentDefaults.titleColor(
+                                            color = COUITheme.colorScheme.error,
+                                        ),
+                                        onClick = onRequestDeleteTemplate,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -449,4 +503,30 @@ private fun DeleteTemplateDialog(
             ),
         )
     }
+}
+
+@Composable
+private fun ProfileInputPreference(
+    value: String,
+    onValueChange: (String) -> Unit,
+    title: String,
+) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    LaunchedEffect(focused) {
+        if (focused) {
+            delay(100)
+            bringIntoViewRequester.bringIntoView()
+            delay(200)
+            bringIntoViewRequester.bringIntoView()
+        }
+    }
+    InputPreference(
+        value = value,
+        onValueChange = onValueChange,
+        title = title,
+        interactionSource = interactionSource,
+        modifier = Modifier.bringIntoViewRequester(bringIntoViewRequester),
+    )
 }
